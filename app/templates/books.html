@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% set page = 'books' %}
+{% block title %}Books · Reading Log{% endblock %}
+
+{% block body %}
+  <h2>{{ 'Edit book' if book else 'Add a book' }}</h2>
+  <form class="card" method="post" action="{{ url_for('save_book') }}">
+    {# A hidden book_id is what tells the route to UPDATE rather than INSERT. #}
+    {% if book %}<input type="hidden" name="book_id" value="{{ book.book_id }}" />{% endif %}
+
+    <div class="grid">
+      <div style="flex: 2 1 240px">
+        <label for="title">Title</label>
+        <input id="title" name="title" value="{{ book.title if book else '' }}" required />
+      </div>
+      <div>
+        <label for="pages">Pages</label>
+        <input id="pages" name="pages" type="number" min="1"
+               value="{{ book.pages if book else '' }}" required />
+      </div>
+      <div>
+        <label for="date_finished">Date finished</label>
+        <input id="date_finished" name="date_finished" type="date"
+               value="{{ book.date_finished if book else '' }}" required />
+      </div>
+      <div>
+        <label for="rating">Rating</label>
+        <select id="rating" name="rating">
+          {# 1-5 is a fixed domain enforced by a CHECK constraint, not reference data. #}
+          {% for r in [1, 2, 3, 4, 5] %}
+            <option value="{{ r }}" {{ 'selected' if book and book.rating == r }}>{{ r }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+
+    <div class="grid" style="margin-top: 14px">
+      <div>
+        {# Built from SELECT genre_id, name FROM Genres -- lookups.all_genres() #}
+        <label for="genre_id">Genre</label>
+        <select id="genre_id" name="genre_id">
+          {% for g in genres %}
+            <option value="{{ g.genre_id }}"
+                    {{ 'selected' if book and book.genre_id == g.genre_id }}>{{ g.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        {# Built from SELECT format_id, name FROM Formats -- lookups.all_formats() #}
+        <label for="format_id">Format</label>
+        <select id="format_id" name="format_id">
+          {% for f in formats %}
+            <option value="{{ f.format_id }}"
+                    {{ 'selected' if book and book.format_id == f.format_id }}>{{ f.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+
+    {# Built from SELECT author_id, name FROM Authors -- lookups.all_authors().
+       Ticked boxes become the BookAuthors rows for this book. #}
+    <div style="margin-top: 14px">
+      <label>Authors</label>
+      <div class="checks">
+        {% for a in authors %}
+          <label>
+            <input type="checkbox" name="author_ids" value="{{ a.author_id }}"
+                   {{ 'checked' if a.author_id in selected_authors }} />
+            {{ a.name }}
+          </label>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div style="margin-top: 16px; display: flex; gap: 8px">
+      <button type="submit">{{ 'Save changes' if book else 'Add book' }}</button>
+      {% if book %}
+        <a href="{{ url_for('books_page') }}"><button type="button" class="plain">Cancel</button></a>
+      {% endif %}
+    </div>
+  </form>
+
+  <h2>{{ rows|length }} book{{ '' if rows|length == 1 else 's' }} read</h2>
+  <div class="card wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Title</th><th>Authors</th><th>Genre</th><th>Format</th>
+          <th class="num">Pages</th><th class="num">Rating</th><th>Finished</th><th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in rows %}
+          <tr>
+            <td>{{ r.title }}</td>
+            <td class="muted">{{ r.authors }}</td>
+            <td>{{ r.genre }}</td>
+            <td>{{ r.format }}</td>
+            <td class="num">{{ r.pages }}</td>
+            <td class="num">{{ r.rating }}</td>
+            <td>{{ r.date_finished }}</td>
+            <td style="white-space: nowrap">
+              <a href="{{ url_for('edit_book_page', book_id=r.book_id) }}">Edit</a>
+              <form method="post" style="display: inline"
+                    action="{{ url_for('delete_book', book_id=r.book_id) }}">
+                <button type="submit" class="plain"
+                        style="padding: 2px 8px; font-size: 13px">Delete</button>
+              </form>
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="8" class="muted">No books yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endblock %}

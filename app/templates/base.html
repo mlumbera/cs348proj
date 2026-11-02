@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{% block title %}Reading Log{% endblock %}</title>
+  <style>
+    :root { --line: #d8d4cd; --ink: #24211c; --muted: #6d675e; --accent: #7a4a1f; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #faf8f5; color: var(--ink);
+           font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    header { border-bottom: 1px solid var(--line); background: #fff; }
+    header .bar { max-width: 1040px; margin: 0 auto; padding: 14px 20px;
+                  display: flex; align-items: baseline; gap: 24px; flex-wrap: wrap; }
+    header h1 { font-size: 17px; margin: 0; letter-spacing: -0.01em; }
+    nav a { color: var(--muted); text-decoration: none; margin-right: 16px; }
+    nav a.on { color: var(--accent); font-weight: 600; }
+    main { max-width: 1040px; margin: 0 auto; padding-block: 24px; padding-inline: 20px; }
+    h2 { font-size: 15px; text-transform: uppercase; letter-spacing: 0.06em;
+         color: var(--muted); margin: 28px 0 10px; }
+    .card { background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 16px; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); }
+    th { font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+    .wrap { overflow-x: auto; }
+    label { display: block; font-size: 12px; text-transform: uppercase;
+            letter-spacing: 0.05em; color: var(--muted); margin-bottom: 4px; }
+    input, select { font: inherit; padding: 6px 8px; border: 1px solid var(--line);
+                    border-radius: 4px; background: #fff; color: inherit; width: 100%; }
+    .grid { display: flex; flex-wrap: wrap; gap: 14px; }
+    .grid > div { flex: 1 1 150px; min-width: 0; }
+    .checks { display: flex; flex-wrap: wrap; gap: 6px 16px; }
+    .checks label { display: flex; align-items: center; gap: 6px; text-transform: none;
+                    letter-spacing: 0; font-size: 14px; color: var(--ink); margin: 0; }
+    .checks input { width: auto; }
+    button { font: inherit; padding: 7px 14px; border-radius: 4px; cursor: pointer;
+             border: 1px solid var(--accent); background: var(--accent); color: #fff; }
+    button.plain { background: #fff; color: var(--muted); border-color: var(--line); }
+    .flash { padding: 9px 12px; border-radius: 4px; margin-bottom: 14px; font-size: 14px; }
+    .flash.ok { background: #eef5ea; border: 1px solid #c3dbb6; }
+    .flash.error { background: #fdeeea; border: 1px solid #efc1b4; }
+    .stats { display: flex; flex-wrap: wrap; gap: 28px; }
+    .stat b { display: block; font-size: 22px; font-weight: 600;
+              font-variant-numeric: tabular-nums; }
+    .stat span { font-size: 12px; text-transform: uppercase;
+                 letter-spacing: 0.05em; color: var(--muted); }
+    .muted { color: var(--muted); }
+    a { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <header><div class="bar">
+    <h1>Reading Log</h1>
+    <nav>
+      <a href="{{ url_for('books_page') }}" class="{{ 'on' if page == 'books' }}">Books</a>
+      <a href="{{ url_for('report_page') }}" class="{{ 'on' if page == 'report' }}">Report</a>
+    </nav>
+  </div></header>
+  <main>
+    {% for category, message in get_flashed_messages(with_categories=true) %}
+      <div class="flash {{ category }}">{{ message }}</div>
+    {% endfor %}
+    {% block body %}{% endblock %}
+  </main>
+</body>
+</html>

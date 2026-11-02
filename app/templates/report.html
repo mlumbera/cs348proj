@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% set page = 'report' %}
+{% block title %}Report · Reading Log{% endblock %}
+
+{% block body %}
+  <h2>Filters</h2>
+  {# GET, not POST, so a filtered report has a shareable URL and can be reloaded
+     after the data changes -- which is exactly the before/after the demo needs. #}
+  <form class="card" method="get" action="{{ url_for('report_page') }}">
+    <div class="grid">
+      <div>
+        <label for="date_from">Finished from</label>
+        <input id="date_from" name="date_from" type="date" value="{{ selected.date_from or '' }}" />
+      </div>
+      <div>
+        <label for="date_to">Finished to</label>
+        <input id="date_to" name="date_to" type="date" value="{{ selected.date_to or '' }}" />
+      </div>
+      <div>
+        <label for="rating_min">Rating at least</label>
+        <select id="rating_min" name="rating_min">
+          <option value="">Any</option>
+          {% for r in [1, 2, 3, 4, 5] %}
+            <option value="{{ r }}"
+                    {{ 'selected' if selected.rating_min == r }}>{{ r }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label for="rating_max">Rating at most</label>
+        <select id="rating_max" name="rating_max">
+          <option value="">Any</option>
+          {% for r in [1, 2, 3, 4, 5] %}
+            <option value="{{ r }}"
+                    {{ 'selected' if selected.rating_max == r }}>{{ r }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+
+    <div class="grid" style="margin-top: 14px">
+      <div>
+        {# Genre drop-down from the database -- lookups.all_genres() #}
+        <label for="genre_id">Genre</label>
+        <select id="genre_id" name="genre_id">
+          <option value="">All genres</option>
+          {% for g in genres %}
+            <option value="{{ g.genre_id }}"
+                    {{ 'selected' if selected.genre_id == g.genre_id }}>{{ g.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        {# Author drop-down from the database -- lookups.all_authors() #}
+        <label for="author_id">Author</label>
+        <select id="author_id" name="author_id">
+          <option value="">All authors</option>
+          {% for a in authors %}
+            <option value="{{ a.author_id }}"
+                    {{ 'selected' if selected.author_id == a.author_id }}>
+              {{ a.name }}{% if a.country %} ({{ a.country }}){% endif %}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+
+    {# Format check-boxes from the database -- lookups.all_formats().
+       Each ticked box becomes one bound parameter in the IN (...) clause. #}
+    <div style="margin-top: 14px">
+      <label>Formats</label>
+      <div class="checks">
+        {% for f in formats %}
+          <label>
+            <input type="checkbox" name="format_ids" value="{{ f.format_id }}"
+                   {{ 'checked' if f.format_id|string in selected_formats }} />
+            {{ f.name }}
+          </label>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div style="margin-top: 16px; display: flex; gap: 8px">
+      <button type="submit">Run report</button>
+      <a href="{{ url_for('report_page') }}"><button type="button" class="plain">Clear</button></a>
+    </div>
+  </form>
+
+  <h2>Summary</h2>
+  <div class="card stats">
+    <div class="stat"><b>{{ summary.book_count }}</b><span>Books</span></div>
+    <div class="stat"><b>{{ '{:,}'.format(summary.total_pages) }}</b><span>Total pages</span></div>
+    <div class="stat">
+      <b>{{ '%.2f'|format(summary.avg_rating) if summary.avg_rating is not none else '—' }}</b>
+      <span>Avg rating</span>
+    </div>
+    <div class="stat">
+      <b>{{ '%.0f'|format(summary.avg_pages) if summary.avg_pages is not none else '—' }}</b>
+      <span>Avg pages</span>
+    </div>
+  </div>
+
+  <h2>Matching books</h2>
+  <div class="card wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Title</th><th>Authors</th><th>Genre</th><th>Format</th>
+          <th class="num">Pages</th><th class="num">Rating</th><th>Finished</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in rows %}
+          <tr>
+            <td>{{ r.title }}</td>
+            <td class="muted">{{ r.authors }}</td>
+            <td>{{ r.genre }}</td>
+            <td>{{ r.format }}</td>
+            <td class="num">{{ r.pages }}</td>
+            <td class="num">{{ r.rating }}</td>
+            <td>{{ r.date_finished }}</td>
+          </tr>
+        {% else %}
+          <tr><td colspan="7" class="muted">No books match these filters.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endblock %}
