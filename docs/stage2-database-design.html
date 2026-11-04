@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>CS348 Stage 2 — Database Design</title>
+<style>
+  @page { size: letter; margin: 0.9in 0.9in; }
+  body { font: 10.5pt/1.5 "Palatino", "Palatino Linotype", Georgia, serif; color: #111; margin: 0; }
+  h1 { font-size: 17pt; margin: 0 0 2pt; letter-spacing: -0.01em; }
+  .sub { color: #555; font-size: 10pt; margin: 0 0 22pt; }
+  h2 { font-size: 12.5pt; margin: 20pt 0 7pt; border-bottom: 1px solid #ccc; padding-bottom: 3pt;
+       page-break-after: avoid; break-after: avoid; }
+  h3 { font-size: 10.5pt; margin: 14pt 0 5pt; font-family: "Helvetica Neue", Arial, sans-serif;
+       page-break-after: avoid; break-after: avoid; }
+  table { width: 100%; border-collapse: collapse; margin: 5pt 0 10pt; font-size: 9.5pt;
+          page-break-inside: avoid; }
+  th, td { text-align: left; padding: 3.5pt 7pt; border-bottom: 0.5pt solid #d5d5d5;
+           vertical-align: top; }
+  th:nth-child(1), td:nth-child(1) { width: 19%; }
+  th:nth-child(2), td:nth-child(2) { width: 25%; white-space: nowrap; }
+  th { font-family: "Helvetica Neue", Arial, sans-serif; font-size: 8pt;
+       text-transform: uppercase; letter-spacing: 0.06em; color: #555;
+       border-bottom: 0.8pt solid #999; }
+  code { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 9pt; }
+  td code { color: #000; }
+  .k { font-family: "Helvetica Neue", Arial, sans-serif; font-size: 8pt; font-weight: 700;
+       letter-spacing: 0.04em; }
+  p { margin: 0 0 8pt; }
+  pre { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 7.2pt; line-height: 1.45;
+        background: #f7f7f5; border: 0.5pt solid #ddd; border-radius: 3pt; padding: 9pt 11pt;
+        white-space: pre-wrap; }
+  .note { font-size: 9.5pt; color: #444; }
+  .pb { page-break-before: always; }
+</style></head><body>
+
+<h1>Reading Log — Database Design</h1>
+<p class="sub">CS348 Semester Project, Stage 2 · Michael Lumbera · mlumbera@purdue.edu<br>
+MySQL 9.4 (InnoDB) · Flask / Python 3.12 · November 2026</p>
+
+<p>The application is a reading log: it records books the user has finished and
+reports on them. The design below uses five tables. An ERD is not included, as
+the assignment states one is not required.</p>
+
+<h2>1. Tables, primary keys and foreign keys</h2>
+
+<h3>Genres</h3>
+<table>
+<tr><th>Column</th><th>Type</th><th>Key / constraint</th></tr>
+<tr><td><code>genre_id</code></td><td>INT AUTO_INCREMENT</td><td><span class="k">PRIMARY KEY</span></td></tr>
+<tr><td><code>name</code></td><td>VARCHAR(60)</td><td>NOT NULL, UNIQUE</td></tr>
+</table>
+
+<h3>Formats</h3>
+<table>
+<tr><th>Column</th><th>Type</th><th>Key / constraint</th></tr>
+<tr><td><code>format_id</code></td><td>INT AUTO_INCREMENT</td><td><span class="k">PRIMARY KEY</span></td></tr>
+<tr><td><code>name</code></td><td>VARCHAR(30)</td><td>NOT NULL, UNIQUE</td></tr>
+</table>
+<p class="note">Seeded with Hardcover, Paperback, Ebook and Audiobook.</p>
+
+<h3>Authors</h3>
+<table>
+<tr><th>Column</th><th>Type</th><th>Key / constraint</th></tr>
+<tr><td><code>author_id</code></td><td>INT AUTO_INCREMENT</td><td><span class="k">PRIMARY KEY</span></td></tr>
+<tr><td><code>name</code></td><td>VARCHAR(120)</td><td>NOT NULL</td></tr>
+<tr><td><code>country</code></td><td>VARCHAR(60)</td><td>nullable</td></tr>
+</table>
+
+<h3>Books</h3>
+<table>
+<tr><th>Column</th><th>Type</th><th>Key / constraint</th></tr>
+<tr><td><code>book_id</code></td><td>INT AUTO_INCREMENT</td><td><span class="k">PRIMARY KEY</span></td></tr>
+<tr><td><code>title</code></td><td>VARCHAR(200)</td><td>NOT NULL</td></tr>
+<tr><td><code>pages</code></td><td>INT</td><td>NOT NULL, <code>CHECK (pages &gt; 0)</code></td></tr>
+<tr><td><code>date_finished</code></td><td>DATE</td><td>NOT NULL</td></tr>
+<tr><td><code>rating</code></td><td>TINYINT</td><td>NOT NULL, <code>CHECK (rating BETWEEN 1 AND 5)</code></td></tr>
+<tr><td><code>genre_id</code></td><td>INT</td><td>NOT NULL, <span class="k">FOREIGN KEY</span> → <code>Genres(genre_id)</code>, ON DELETE RESTRICT</td></tr>
+<tr><td><code>format_id</code></td><td>INT</td><td>NOT NULL, <span class="k">FOREIGN KEY</span> → <code>Formats(format_id)</code>, ON DELETE RESTRICT</td></tr>
+</table>
+<p class="note">One row represents one book the user has finished reading.</p>
+
+<h3>BookAuthors</h3>
+<table>
+<tr><th>Column</th><th>Type</th><th>Key / constraint</th></tr>
+<tr><td><code>book_id</code></td><td>INT</td><td><span class="k">PRIMARY KEY</span> (part 1), <span class="k">FOREIGN KEY</span> → <code>Books(book_id)</code>, ON DELETE CASCADE</td></tr>
+<tr><td><code>author_id</code></td><td>INT</td><td><span class="k">PRIMARY KEY</span> (part 2), <span class="k">FOREIGN KEY</span> → <code>Authors(author_id)</code>, ON DELETE CASCADE</td></tr>
+</table>
+<p class="note">Composite primary key <code>(book_id, author_id)</code>.</p>
+
+<h2>2. Design rationale</h2>
+
+<h3>Genres and Formats are lookup tables, not text columns</h3>
+<p>Two reasons. First, the assignment requires drop-down lists populated from the
+database, and a table is the natural source for those options. Second, storing a
+genre name once rather than repeating it on every book row avoids the usual
+update anomaly: renaming &ldquo;Sci-Fi&rdquo; to &ldquo;Science Fiction&rdquo; is a
+single UPDATE against a single row, and it becomes impossible for two spellings
+of the same genre to coexist in the data.</p>
+
+<h3>BookAuthors resolves a many-to-many relationship</h3>
+<p>A book can have several authors, and an author writes several books. A
+relational database can only represent that with a third table. The composite
+primary key <code>(book_id, author_id)</code> constitutes the entire row, which
+also prevents the same author from being attached to the same book twice.
+<em>Good Omens</em> in the sample data has two authors and exercises this path.</p>
+
+<h3>Referential actions differ deliberately</h3>
+<p>Deleting a book deletes its authorship rows, because those rows describe that
+book and carry no meaning without it — hence ON DELETE CASCADE. A genre or
+format that books still reference must not be deletable, since that would leave
+those books without one — hence ON DELETE RESTRICT.</p>
+
+<h3>CHECK constraints on rating and pages</h3>
+<p>The web form validates both, but form validation can be bypassed. Expressing
+the rule in the schema makes the database the final authority on what constitutes
+valid data.</p>
+
+<h2>Appendix — DDL</h2>
+<p class="note">Reproduced from <code>db/schema.sql</code>. Comments removed for brevity.</p>
+<pre>DROP TABLE IF EXISTS BookAuthors;
+DROP TABLE IF EXISTS Books;
+DROP TABLE IF EXISTS Authors;
+DROP TABLE IF EXISTS Formats;
+DROP TABLE IF EXISTS Genres;
+
+CREATE TABLE Genres (
+    genre_id INT AUTO_INCREMENT PRIMARY KEY,
+    name     VARCHAR(60) NOT NULL UNIQUE
+) ENGINE = InnoDB;
+
+CREATE TABLE Formats (
+    format_id INT AUTO_INCREMENT PRIMARY KEY,
+    name      VARCHAR(30) NOT NULL UNIQUE
+) ENGINE = InnoDB;
+
+CREATE TABLE Authors (
+    author_id INT AUTO_INCREMENT PRIMARY KEY,
+    name      VARCHAR(120) NOT NULL,
+    country   VARCHAR(60)
+) ENGINE = InnoDB;
+
+CREATE TABLE Books (
+    book_id       INT AUTO_INCREMENT PRIMARY KEY,
+    title         VARCHAR(200) NOT NULL,
+    pages         INT          NOT NULL,
+    date_finished DATE         NOT NULL,
+    rating        TINYINT      NOT NULL,
+    genre_id      INT          NOT NULL,
+    format_id     INT          NOT NULL,
+
+    CONSTRAINT chk_books_rating CHECK (rating BETWEEN 1 AND 5),
+    CONSTRAINT chk_books_pages  CHECK (pages &gt; 0),
+
+    CONSTRAINT fk_books_genre  FOREIGN KEY (genre_id)  REFERENCES Genres(genre_id)   ON DELETE RESTRICT,
+    CONSTRAINT fk_books_format FOREIGN KEY (format_id) REFERENCES Formats(format_id) ON DELETE RESTRICT
+) ENGINE = InnoDB;
+
+CREATE TABLE BookAuthors (
+    book_id   INT NOT NULL,
+    author_id INT NOT NULL,
+
+    PRIMARY KEY (book_id, author_id),
+
+    CONSTRAINT fk_ba_book   FOREIGN KEY (book_id)   REFERENCES Books(book_id)     ON DELETE CASCADE,
+    CONSTRAINT fk_ba_author FOREIGN KEY (author_id) REFERENCES Authors(author_id) ON DELETE CASCADE
+) ENGINE = InnoDB;</pre>
+
+</body></html>
