@@ -143,11 +143,13 @@ Science fiction, rated 4 or better.
 Nine books, three thousand pages, average rating 4.67 — including the one I just
 added.
 
-> MySQL shell:
+> MySQL shell — paste both lines. **Keep this window open for the rest of the demo**;
+> `@bid` is remembered only for as long as this session stays connected.
 > ```sql
-> SELECT book_id FROM Books WHERE title = 'The Word for World Is Forest';
-> SELECT * FROM BookAuthors WHERE book_id = <that id>;
+> SELECT @bid := book_id AS book_id FROM Books WHERE title = 'The Word for World Is Forest';
+> SELECT COUNT(*) AS authorship_rows FROM BookAuthors WHERE book_id = @bid;
 > ```
+> Second query shows **1**.
 
 That book has one row in `BookAuthors`.
 
@@ -159,7 +161,12 @@ Now I delete it and run the identical report again.
 
 Eight books, the page total is down, both averages moved.
 
-> MySQL shell: `SELECT * FROM BookAuthors WHERE book_id = <that id>;`
+> Same MySQL window, paste again — identical query, no editing:
+> ```sql
+> SELECT COUNT(*) AS authorship_rows FROM BookAuthors WHERE book_id = @bid;
+> ```
+> Now shows **0**. The book row is gone but `@bid` still holds its id, which is
+> what makes this a real proof rather than a query that returns nothing anyway.
 
 And the authorship row is gone — I didn't delete it, the cascade did.
 
@@ -199,13 +206,20 @@ queries in one file — genres, formats, authors.
 
 No genres written into the HTML, just a loop over the query result.
 
-> MySQL shell: `INSERT INTO Genres (name) VALUES ('Horror');`
-> Then reload the Report page and open the genre drop-down.
+> MySQL shell:
+> ```sql
+> INSERT INTO Genres (name) VALUES ('Horror');
+> ```
+> Then reload the Report page and open the genre drop-down. Horror is in it.
+> (It appears on the Books page form too, if you want to show both.)
 
 Adding a genre straight to the database — and after a reload it's in the
 drop-down, with no code change.
 
-> MySQL shell: `DELETE FROM Genres WHERE name = 'Horror';`
+> MySQL shell, to put the data back:
+> ```sql
+> DELETE FROM Genres WHERE name = 'Horror';
+> ```
 
 The one hard-coded list is the 1-to-5 rating, and that's deliberate — it's a
 fixed range the CHECK constraint defines, not reference data.
@@ -227,6 +241,64 @@ Thanks for watching.
 > - Books page back to **37 books**?
 > - If a rehearsal left the data messy, reload: `mysql ... reading_log < db/schema.sql`, then `< db/seed.sql`
 > - Confirm the recording captured audio before submitting.
+
+---
+
+## Appendix — every MySQL command, in order
+
+Open the shell once, before recording, and leave it open the whole time:
+
+```sh
+/Users/yomj/dev/mysql-local/bin/mysql --defaults-file=/Users/yomj/dev/mysql-local/my.cnf -u root reading_log
+```
+
+**1 · Before recording — confirm the data is clean**
+
+```sql
+SELECT COUNT(*) AS books FROM Books;
+```
+Expect **37**. If it isn't, reset with the commands in block 5.
+
+**2 · §5, before deleting the book**
+
+```sql
+SELECT @bid := book_id AS book_id FROM Books WHERE title = 'The Word for World Is Forest';
+SELECT COUNT(*) AS authorship_rows FROM BookAuthors WHERE book_id = @bid;
+```
+Shows the id, then **1**.
+
+**3 · §5, after deleting it in the browser** — same window, same query
+
+```sql
+SELECT COUNT(*) AS authorship_rows FROM BookAuthors WHERE book_id = @bid;
+```
+Shows **0**. Don't close or reopen the shell between blocks 2 and 3 — `@bid`
+lives in the session, and reconnecting loses it.
+
+**4 · §7, the dynamic drop-down**
+
+```sql
+INSERT INTO Genres (name) VALUES ('Horror');
+```
+Reload the Report page, open the genre drop-down, then put it back:
+```sql
+DELETE FROM Genres WHERE name = 'Horror';
+```
+
+**5 · Afterwards — reset the data if a rehearsal left it messy**
+
+Run these in a *terminal*, not the MySQL shell:
+
+```sh
+cd /Users/yomj/dev/CS348-Project
+M=/Users/yomj/dev/mysql-local
+$M/bin/mysql --defaults-file=$M/my.cnf -u root reading_log < db/schema.sql
+$M/bin/mysql --defaults-file=$M/my.cnf -u root reading_log < db/seed.sql
+```
+
+This drops and rebuilds every table, so it always returns you to exactly 37
+books. Book ids restart from 1, so the id you see in block 2 will differ between
+rehearsals — nothing in the demo depends on its value.
 
 ## Timing
 
