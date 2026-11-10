@@ -1,0 +1,277 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Demo Script</title><style>
+@page { size: 95mm 165mm; margin: 7mm 6mm 8mm; }
+* { box-sizing: border-box; }
+body { margin:0; font: 10.5pt/1.55 "Charter","Georgia",serif; color:#14110d;
+       -webkit-text-size-adjust:none; }
+h1 { font-size: 15pt; line-height:1.2; margin: 0 0 3pt; }
+h1 + p { color:#6b645a; font-size:9pt; margin-bottom:10pt; }
+h2 { font-size: 11pt; line-height:1.25; margin: 15pt 0 6pt; padding-top:7pt;
+     page-break-inside: avoid; break-inside: avoid;
+     border-top: 1.2pt solid #c9a227; page-break-after: avoid; break-after: avoid; }
+h2 .t { display:block; font: 8pt/1.3 "Helvetica Neue",Arial,sans-serif;
+        color:#8a8278; text-transform:uppercase; letter-spacing:.07em; margin-top:2pt; }
+p { margin: 0 0 7pt; }
+p.lead { font: 9pt/1.45 "Helvetica Neue",Arial,sans-serif; color:#55504a; }
+.do { background:#f4f2ee; border-left:2.5pt solid #b9b2a6; border-radius:0 3pt 3pt 0;
+      padding:6pt 8pt 1pt; margin:0 0 8pt; page-break-inside:avoid; }
+.do p { font: 9pt/1.45 "Helvetica Neue",Arial,sans-serif; color:#3f3a34; margin:0 0 5pt; }
+.do b { color:#111; }
+pre { font-family:"SF Mono",Menlo,Consolas,monospace; font-size:7.4pt; line-height:1.5;
+      background:#fff; border:0.5pt solid #ddd8d0; border-radius:3pt;
+      padding:6pt 7pt; margin:0 0 6pt; white-space:pre-wrap; word-break:break-word; }
+code { font-family:"SF Mono",Menlo,Consolas,monospace; font-size:8.3pt;
+       background:#ece9e3; padding:0 2pt; border-radius:2pt; }
+.do code { background:#e4e0d8; }
+pre code { background:none; padding:0; }
+table { width:100%; border-collapse:collapse; font-size:8pt; margin:0 0 8pt; }
+th,td { text-align:left; padding:2.5pt 3pt; border-bottom:0.5pt solid #ded9d1;
+        vertical-align:top; }
+th { font-family:"Helvetica Neue",Arial,sans-serif; font-size:6.8pt;
+     text-transform:uppercase; letter-spacing:.05em; color:#6b645a; }
+hr { border:0; border-top:0.5pt solid #ded9d1; margin:11pt 0; }
+b { font-weight:700; }
+</style></head><body><h1>Stage 2 Demo — Narration Script</h1>
+<p><b>Target length:</b> 7 minutes (the allowed range is 5–15). <b>Format:</b> screen recording with voice-over.</p>
+<div class="do">
+<p>Plain text is what you <b>say</b>. Blockquotes are what you <b>do</b> — don&#x27;t read those aloud.</p>
+</div>
+<p class="lead"><b>Before you hit record:</b></p>
+<div class="do">
+<p>- Start the database: <code>/Users/yomj/dev/mysql-local/start.sh</code></p>
+<p>- Start the app: <code>cd /Users/yomj/dev/CS348-Project/app &amp;&amp; ../venv/bin/python app.py</code></p>
+<p>- Three windows, and practise switching between them:</p>
+<p>  1. Browser on <code>http://127.0.0.1:5000/books</code></p>
+<p>  2. Editor with <code>db/schema.sql</code>, <code>app/books.py</code>, <code>app/report.py</code>, <code>app/lookups.py</code> open as tabs</p>
+<p>  3. MySQL shell: <code>/Users/yomj/dev/mysql-local/bin/mysql --defaults-file=/Users/yomj/dev/mysql-local/my.cnf -u root reading_log</code></p>
+<p>- Big editor font.</p>
+<p>- Books page should say <b>37 books read</b>. If not, reload the seed so the numbers below match.</p>
+</div>
+<hr>
+<h2>1 · Introduction<span class="t">20 seconds</span></h2>
+<div class="do">
+<p>Browser on the Books page.</p>
+</div>
+<p>I&#x27;m Michael Lumbera, and this is my Stage 2 demo for CS348.</p>
+<p>My project is a reading log — a web app for recording books I&#x27;ve finished and running reports on them. It&#x27;s Flask and Python on top of MySQL, and all the SQL is hand-written with parameterized queries rather than an ORM.</p>
+<hr>
+<h2>2 · Database design<span class="t">1 minute 10 seconds</span></h2>
+<div class="do">
+<p>Editor, <code>db/schema.sql</code>. Scroll steadily.</p>
+</div>
+<p>Five tables.</p>
+<div class="do">
+<p>Point at <code>Genres</code> and <code>Formats</code>.</p>
+</div>
+<p><code>Genres</code> and <code>Formats</code> are lookup tables — an auto-increment primary key and a UNIQUE name. They&#x27;re separate tables so the drop-downs can be built from the database, and so a genre name is stored once instead of being repeated on every book row.</p>
+<div class="do">
+<p>Point at <code>Authors</code>, then <code>Books</code>.</p>
+</div>
+<p><code>Authors</code> is id, name, country. <code>Books</code> is the main table — one row per book I&#x27;ve finished, with title, pages, the date, a rating, and two foreign keys to <code>Genres</code> and <code>Formats</code>.</p>
+<div class="do">
+<p>Point at the CHECK constraints.</p>
+</div>
+<p>Rating is constrained to 1 through 5 and pages has to be positive. The form checks that too, but form validation can be bypassed, so the database has the final say.</p>
+<div class="do">
+<p>Point at <code>BookAuthors</code>.</p>
+</div>
+<p><code>BookAuthors</code> handles the many-to-many — a book can have several authors and an author writes several books, which needs a third table. Its primary key is the pair of columns together, so the same author can&#x27;t be attached twice.</p>
+<div class="do">
+<p>Point at the ON DELETE clauses.</p>
+</div>
+<p>Deleting a book cascades to <code>BookAuthors</code>, because those rows mean nothing without the book. The genre and format keys are RESTRICT instead — you can&#x27;t delete a genre while books still point at it. I&#x27;ll show the cascade later.</p>
+<hr>
+<h2>3 · Requirement 1: insert and update<span class="t">1 minute 15 seconds</span></h2>
+<div class="do">
+<p>Browser, Books page, form and table both visible.</p>
+</div>
+<p>This is the Books page — the form adds a book, the table below shows all 37.</p>
+<div class="do">
+<p>Fill in: <b>Title</b> <code>The Word for World Is Forest</code> · <b>Pages</b> <code>189</code> ·</p>
+<p><b>Date</b> today · <b>Rating</b> <code>5</code> · <b>Genre</b> <code>Science Fiction</code> ·</p>
+<p><b>Format</b> <code>Paperback</code> · tick <b>Ursula K. Le Guin</b>. Click <b>Add book</b>.</p>
+</div>
+<p>I&#x27;ll add a book — title, pages, date, rating, genre, format, and tick the author.</p>
+<div class="do">
+<p>Point at the new top row.</p>
+</div>
+<p>That&#x27;s one INSERT into <code>Books</code> and one into <code>BookAuthors</code>.</p>
+<div class="do">
+<p>Click <b>Edit</b> on that row.</p>
+</div>
+<p>Edit loads the same form pre-filled — the author checkbox is already ticked, read back out of <code>BookAuthors</code>.</p>
+<div class="do">
+<p>Change <b>Format</b> to <code>Ebook</code>, click <b>Save changes</b>, point at the updated row.</p>
+</div>
+<p>Switching the format to ebook — that&#x27;s the UPDATE.</p>
+<div class="do">
+<p>Scroll to <b>Good Omens</b> in the table.</p>
+</div>
+<p>And here&#x27;s the many-to-many in practice: <i>Good Omens</i> has two authors and both appear on one row.</p>
+<hr>
+<h2>4 · Requirement 1: the code<span class="t">55 seconds</span></h2>
+<div class="do">
+<p>Editor, <code>app/books.py</code>, scroll to <code>create_book</code>.</p>
+</div>
+<p>This is <code>create_book</code>.</p>
+<div class="do">
+<p>Point at <code>with engine.begin()</code>.</p>
+</div>
+<p>This line opens a transaction. The save writes to two tables, and I don&#x27;t want a book left with the wrong author list because the second write failed — so either both commit or neither does.</p>
+<div class="do">
+<p>Point at the <code>text(...)</code> call and the parameter dictionary.</p>
+</div>
+<p>And this is every query in the project: fixed SQL with named placeholders, values passed separately as a dictionary. User input is never concatenated into the SQL. That&#x27;s my injection protection — more on that in Stage 3.</p>
+<div class="do">
+<p>Scroll to <code>LIST_BOOKS_SQL</code>.</p>
+</div>
+<p>The table itself comes from this query — joins to turn the foreign keys into names, and <code>GROUP_CONCAT</code> to put all of a book&#x27;s authors in one cell.</p>
+<hr>
+<h2>5 · Requirement 2: the report, before and after<span class="t">1 minute 25 seconds</span></h2>
+<div class="do">
+<p>Browser, click <b>Report</b>.</p>
+</div>
+<p>Six filters: finish-date range, rating range, genre, author, and format checkboxes. They all combine and any can be left blank.</p>
+<div class="do">
+<p>Set <b>Genre</b> <code>Science Fiction</code>, <b>Rating at least</b> <code>4</code>. Click <b>Run report</b>.</p>
+</div>
+<p>Science fiction, rated 4 or better.</p>
+<div class="do">
+<p>Point at the summary. Expected: <b>9 books · 3,084 pages · 4.67 avg rating · 343 avg pages</b></p>
+</div>
+<p>Nine books, three thousand pages, average rating 4.67 — including the one I just added.</p>
+<div class="do">
+<p>MySQL shell — paste both lines. <b>Keep this window open for the rest of the demo</b>;</p>
+<p><code>@bid</code> is remembered only for as long as this session stays connected.</p>
+<pre>SELECT @bid := book_id AS book_id
+FROM   Books
+WHERE  title =
+       &#x27;The Word for World Is Forest&#x27;;
+
+SELECT COUNT(*) AS authorship_rows
+FROM   BookAuthors
+WHERE  book_id = @bid;</pre>
+<p>Second query shows <b>1</b>.</p>
+</div>
+<p>That book has one row in <code>BookAuthors</code>.</p>
+<div class="do">
+<p>Browser, Books page, <b>Delete</b> that row. Then <b>Report</b>, same filters, <b>Run report</b>.</p>
+</div>
+<p>Now I delete it and run the identical report again.</p>
+<div class="do">
+<p>Point at the summary. Expected: <b>8 books · 2,895 pages · 4.62 avg rating · 362 avg pages</b></p>
+</div>
+<p>Eight books, the page total is down, both averages moved.</p>
+<div class="do">
+<p>Same MySQL window, paste again — identical query, no editing:</p>
+<pre>SELECT COUNT(*) AS authorship_rows
+FROM   BookAuthors
+WHERE  book_id = @bid;</pre>
+<p>Now shows <b>0</b>. The book row is gone but <code>@bid</code> still holds its id, which is</p>
+<p>what makes this a real proof rather than a query that returns nothing anyway.</p>
+</div>
+<p>And the authorship row is gone — I didn&#x27;t delete it, the cascade did.</p>
+<hr>
+<h2>6 · Requirement 2: the code<span class="t">1 minute 5 seconds</span></h2>
+<div class="do">
+<p>Editor, <code>app/report.py</code>, <code>build_filter</code>.</p>
+</div>
+<p>Instead of a query per filter combination, <code>build_filter</code> assembles the WHERE clause from whichever filters were filled in. Each one appends a condition and binds a parameter; if none are set it comes out as <code>1 = 1</code>, meaning every book.</p>
+<div class="do">
+<p>Point at the EXISTS subquery.</p>
+</div>
+<p>The author filter uses EXISTS rather than a join. A join would return a two-author book twice, so <i>Good Omens</i> would be counted twice and every total in the summary would be inflated. EXISTS just asks whether the book has that author. The summary query avoids joins for the same reason.</p>
+<div class="do">
+<p>Point at the <code>format_ids</code> loop.</p>
+</div>
+<p>The format checkboxes are the only place the SQL text varies at runtime, since any number can be ticked. What varies is the parameter <i>names</i> — <code>:format_0</code>, <code>:format_1</code> — generated from a loop counter. The values are still bound.</p>
+<hr>
+<h2>7 · Building the interface from the database<span class="t">45 seconds</span></h2>
+<div class="do">
+<p>Editor, <code>app/lookups.py</code>.</p>
+</div>
+<p>The drop-downs and checkboxes have to come from the database, so I kept those queries in one file — genres, formats, authors.</p>
+<div class="do">
+<p>Open <code>app/templates/report.html</code>, the genre <code>&lt;select&gt;</code>.</p>
+</div>
+<p>No genres written into the HTML, just a loop over the query result.</p>
+<div class="do">
+<p>MySQL shell:</p>
+<pre>INSERT INTO Genres (name) VALUES (&#x27;Horror&#x27;);</pre>
+<p>Then reload the Report page and open the genre drop-down. Horror is in it.</p>
+<p>(It appears on the Books page form too, if you want to show both.)</p>
+</div>
+<p>Adding a genre straight to the database — and after a reload it&#x27;s in the drop-down, with no code change.</p>
+<div class="do">
+<p>MySQL shell, to put the data back:</p>
+<pre>DELETE FROM Genres WHERE name = &#x27;Horror&#x27;;</pre>
+</div>
+<p>The one hard-coded list is the 1-to-5 rating, and that&#x27;s deliberate — it&#x27;s a fixed range the CHECK constraint defines, not reference data.</p>
+<hr>
+<h2>8 · Close<span class="t">15 seconds</span></h2>
+<p>So: the five-table design, inserting, updating and deleting books, a report that reflects those changes, and the interface built from the database. Stage 3 will cover indexes, injection protection and isolation levels in more depth.</p>
+<p>Thanks for watching.</p>
+<hr>
+<h2>Afterwards</h2>
+<div class="do">
+<p>- Books page back to <b>37 books</b>?</p>
+<p>- If a rehearsal left the data messy, reload: <code>mysql ... reading_log &lt; db/schema.sql</code>, then <code>&lt; db/seed.sql</code></p>
+<p>- Confirm the recording captured audio before submitting.</p>
+</div>
+<hr>
+<h2>Appendix<span class="t">every MySQL command, in order</span></h2>
+<p>Open the shell once, before recording, and leave it open the whole time:</p>
+<pre>M=/Users/yomj/dev/mysql-local
+$M/bin/mysql \
+  --defaults-file=$M/my.cnf \
+  -u root reading_log</pre>
+<p class="lead"><b>1 · Before recording — confirm the data is clean</b></p>
+<pre>SELECT COUNT(*) AS books FROM Books;</pre>
+<p>Expect <b>37</b>. If it isn&#x27;t, reset with the commands in block 5.</p>
+<p class="lead"><b>2 · §5, before deleting the book</b></p>
+<pre>SELECT @bid := book_id AS book_id
+FROM   Books
+WHERE  title =
+       &#x27;The Word for World Is Forest&#x27;;
+
+SELECT COUNT(*) AS authorship_rows
+FROM   BookAuthors
+WHERE  book_id = @bid;</pre>
+<p>Shows the id, then <b>1</b>.</p>
+<p class="lead"><b>3 · §5, after deleting it in the browser</b> — same window, same query</p>
+<pre>SELECT COUNT(*) AS authorship_rows
+FROM   BookAuthors
+WHERE  book_id = @bid;</pre>
+<p>Shows <b>0</b>. Don&#x27;t close or reopen the shell between blocks 2 and 3 — <code>@bid</code> lives in the session, and reconnecting loses it.</p>
+<p class="lead"><b>4 · §7, the dynamic drop-down</b></p>
+<pre>INSERT INTO Genres (name) VALUES (&#x27;Horror&#x27;);</pre>
+<p>Reload the Report page, open the genre drop-down, then put it back:</p>
+<pre>DELETE FROM Genres WHERE name = &#x27;Horror&#x27;;</pre>
+<p class="lead"><b>5 · Afterwards — reset the data if a rehearsal left it messy</b></p>
+<p>Run these in a <i>terminal</i>, not the MySQL shell:</p>
+<pre>cd /Users/yomj/dev/CS348-Project
+M=/Users/yomj/dev/mysql-local
+$M/bin/mysql --defaults-file=$M/my.cnf -u root reading_log &lt; db/schema.sql
+$M/bin/mysql --defaults-file=$M/my.cnf -u root reading_log &lt; db/seed.sql</pre>
+<p>This drops and rebuilds every table, so it always returns you to exactly 37 books. Book ids restart from 1, so the id you see in block 2 will differ between rehearsals — nothing in the demo depends on its value.</p>
+<h2>Timing</h2>
+<table>
+<tr><th>§</th><th>Section</th><th>Time</th><th>Running</th></tr>
+<tr><td>1</td><td>Introduction</td><td>0:20</td><td>0:20</td></tr>
+<tr><td>2</td><td>Database design</td><td>1:10</td><td>1:30</td></tr>
+<tr><td>3</td><td>Req 1 — insert and update</td><td>1:15</td><td>2:45</td></tr>
+<tr><td>4</td><td>Req 1 — code</td><td>0:55</td><td>3:40</td></tr>
+<tr><td>5</td><td>Req 2 — report before/after</td><td>1:25</td><td>5:05</td></tr>
+<tr><td>6</td><td>Req 2 — code</td><td>1:05</td><td>6:10</td></tr>
+<tr><td>7</td><td>Interface from the DB</td><td>0:45</td><td>6:55</td></tr>
+<tr><td>8</td><td>Close</td><td>0:15</td><td><b>7:10</b></td></tr>
+</table>
+<h2>Rubric check</h2>
+<table>
+<tr><th>Rubric item</th><th>Weight</th><th>Section</th></tr>
+<tr><td>Database design</td><td>10%</td><td>§2</td></tr>
+<tr><td>Req 1 demo complete (insert, update, delete)</td><td>25%</td><td>§3, §5</td></tr>
+<tr><td>Req 1 source code discussed</td><td>(same)</td><td>§4</td></tr>
+<tr><td>Req 2 demo complete (filter, report before/after)</td><td>25%</td><td>§5</td></tr>
+<tr><td>Req 2 source code discussed</td><td>(same)</td><td>§6</td></tr>
+<tr><td>Interface built with data from the DB</td><td>5%</td><td>§7</td></tr>
+</table></body></html>
