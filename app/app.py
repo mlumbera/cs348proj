@@ -5,6 +5,8 @@ where the SQL lives, and render a template. Keeping the SQL out of the routes is
 what makes it possible to walk through the queries one file at a time in the demo.
 """
 
+from datetime import date
+
 from flask import Flask, flash, redirect, render_template, request, url_for
 
 import books
@@ -88,8 +90,8 @@ def report_page():
     # filters are still converted to integers here: a value that is not a number
     # is dropped rather than handed to the database to coerce.
     filters = {
-        "date_from":  request.args.get("date_from", "").strip() or None,
-        "date_to":    request.args.get("date_to", "").strip() or None,
+        "date_from":  _as_date(request.args.get("date_from")),
+        "date_to":    _as_date(request.args.get("date_to")),
         "rating_min": _as_int(request.args.get("rating_min")),
         "rating_max": _as_int(request.args.get("rating_max")),
         "genre_id":   _as_int(request.args.get("genre_id")),
@@ -121,6 +123,20 @@ def _as_int(value):
         return None
 
 
+def _as_date(value):
+    """Return value as a datetime.date if it is YYYY-MM-DD, otherwise None.
+
+    Without this, MySQL would be handed whatever string was typed and would
+    quietly truncate it to its leading date (e.g. "2025-01-01' OR '1'='1"
+    compares as 2025-01-01). That is not injection -- the string is still one
+    bound value -- but it is confusing, so non-dates are dropped here instead.
+    """
+    try:
+        return date.fromisoformat((value or "").strip())
+    except ValueError:
+        return None
+
+
 def _read_book_form(form):
     """Validate and convert the book form. Returns (fields, error_message)."""
     title = form.get("title", "").strip()
@@ -138,13 +154,13 @@ def _read_book_form(form):
     if not 1 <= rating <= 5:
         return None, "Rating must be between 1 and 5."
 
-    date_finished = form.get("date_finished", "").strip()
-    if not date_finished:
-        return None, "Date finished is required."
+    date_finished = _as_date(form.get("date_finished"))
+    if date_finished is None:
+        return None, "Date finished must be a valid date."
 
-    genre_id = form.get("genre_id", "").strip()
-    format_id = form.get("format_id", "").strip()
-    if not genre_id or not format_id:
+    genre_id = _as_int(form.get("genre_id"))
+    format_id = _as_int(form.get("format_id"))
+    if genre_id is None or format_id is None:
         return None, "Genre and format are required."
 
     return {
@@ -152,9 +168,10 @@ def _read_book_form(form):
         "pages": pages,
         "date_finished": date_finished,
         "rating": rating,
-        "genre_id": int(genre_id),
-        "format_id": int(format_id),
-        "author_ids": [int(a) for a in form.getlist("author_ids")],
+        "genre_id": genre_id,
+        "format_id": format_id,
+        "author_ids": [n for n in (_as_int(a) for a in form.getlist("author_ids"))
+                       if n is not None],
     }, None
 
 

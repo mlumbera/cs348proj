@@ -14,7 +14,9 @@ variable-length, so we generate the *parameter names* (:format_0, :format_1,
 counter, not from the request.
 """
 
-from db import query, query_one
+from sqlalchemy import text
+
+from db import engine
 
 # The report's filtered rows, with the foreign keys resolved to names. The
 # author column is built with GROUP_CONCAT over a LEFT JOIN so a book appears
@@ -103,8 +105,21 @@ def build_filter(date_from=None, date_to=None, rating_min=None, rating_max=None,
 
 
 def run_report(**filters):
-    """Run the report and return (rows, summary) for the template."""
+    """Run the report and return (rows, summary) for the template.
+
+    The report is two SELECTs: the list of books and the totals line. They run
+    in ONE transaction on ONE connection. Under REPEATABLE READ (set on the
+    engine in db.py), InnoDB takes a snapshot at the first read and the second
+    read sees that same snapshot. So if another user adds, edits or deletes a
+    book between our two queries, both still describe the same moment and the
+    totals always match the rows on screen.
+
+    (If they ran on separate connections, as they did in Stage 2, a delete
+    landing between them could show 12 books in the table but "11 books" in
+    the totals.)
+    """
     where_sql, params = build_filter(**filters)
-    rows = query(_ROWS_SQL.format(where=where_sql), **params)
-    summary = query_one(_SUMMARY_SQL.format(where=where_sql), **params)
+    with engine.begin() as conn:            # BEGIN ... COMMIT, one snapshot
+        rows = conn.execute(text(_ROWS_SQL.format(where=where_sql)), params).mappings().all()
+        summary = conn.execute(text(_SUMMARY_SQL.format(where=where_sql)), params).mappings().first()
     return rows, summary
