@@ -113,11 +113,25 @@ terminal against this repository).
 - Drafting the design write-ups and demo scripts in `docs/`.
 
 **How I verified and changed the output:**
-<!-- STUDENT: write this part yourself, in your own words. Things worth covering:
-     - which design decisions you made or changed (the app idea, the schema,
-       the filters, anything you pushed back on or asked to be redone)
-     - how you tested: clicking through add/edit/delete, comparing report
-       totals against your own SELECTs in the MySQL shell, the EXPLAIN output
-     - what you checked against official docs (MySQL isolation levels / InnoDB
-       locking, SQLAlchemy text() and bound parameters, Flask)
-     - anything you rewrote or understood differently after reading it -->
+- **Design decisions were mine.** I chose the reading-log idea, and I reviewed
+  and approved the five-table schema before any code was written: the
+  BookAuthors many-to-many, CASCADE on BookAuthors versus RESTRICT on Genres and
+  Formats, and which filters the report offers.
+- **I tested the app by hand.** In the browser I added, edited and deleted
+  books (including books with more than one author) and checked that the
+  report's count, total pages and averages changed the way they should.
+- **I checked the database directly.** I ran my own SELECTs in the MySQL shell
+  to confirm the report's numbers, and ran EXPLAIN to confirm the indexes are
+  actually used by the queries they are meant to support.
+- **I checked against official documentation.** I read the MySQL/InnoDB
+  documentation on isolation levels and indexes, and the SQLAlchemy and Flask
+  docs for `text()` with bound parameters, rather than relying only on the AI's
+  explanations.
+- **I changed what it produced.** The first Stage 2 demo script was about 12
+  minutes; I had it cut to about 7 and rewritten with exact, paste-ready MySQL
+  commands so the demo would be reliable to record.
+- **The AI corrected itself, too.** Its first write-up said query values are
+  sent to MySQL separately from the statement. After checking the PyMySQL
+  source it corrected this: PyMySQL escapes each value on the client
+  side and does not use server-side prepared statements. The docs now say
+  that, and it is a good example of why AI explanations need checking.

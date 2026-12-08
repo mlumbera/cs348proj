@@ -60,9 +60,12 @@ BookAuthors (book_id FK -> Books, author_id FK -> Authors, PK(book_id, author_id
       report's two queries in one transaction; `_as_date` validation in `app.py`.
 - [x] Stage 3 write-up `docs/stage3-design.md` + demo script
       `docs/stage3-demo-script.md` (all numbers in it verified against the DB).
-- [ ] **Student to do:** write the "How I verified" part of README → AI Usage
-      (left as an HTML comment placeholder), record the Stage 3 demo, submit
-      with the GitHub link by 12/11/2026.
+- [x] README → AI Usage "How I verified" filled in from the student's own
+      answers (chose app/schema, manual browser testing, own SQL/EXPLAIN
+      checks, read official docs, had Stage 2 demo script cut 12→7 min).
+      Only write what the student confirms they did.
+- [ ] **Student to do:** record the Stage 3 demo, submit with the GitHub link
+      by 12/11/2026.
 - Note: PyMySQL does driver-side escaping, NOT server-side prepared statements
   — keep the docs worded that way.
 
